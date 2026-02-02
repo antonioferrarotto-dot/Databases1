@@ -1,0 +1,108 @@
+-- =========================
+-- 02) QUERIES - MAGAZZINO
+-- (stile simile a 02_queries.sql)
+-- =========================
+
+-- 1. Mostrare tutto il contenuto della tabella
+SELECT * FROM clienti;
+SELECT * FROM prodotti;
+
+-- Mostrare solo alcune colonne
+SELECT nome, cognome, citta FROM clienti;
+SELECT sku, nome, prezzo FROM prodotti;
+
+-- 2. FILTRARE (LOGICA SEMPLICE)
+-- Clienti che vivono a Catania
+SELECT * FROM clienti
+WHERE citta = 'Catania';
+
+-- Prodotti con prezzo <= 3
+SELECT * FROM prodotti
+WHERE prezzo <= 3.00;
+
+-- 3. OPERATORI BOOLEANI
+-- Prodotti economici e con scorta minima alta
+SELECT * FROM prodotti
+WHERE prezzo <= 5.00
+AND scorta_minima >= 20;
+
+-- Ordini creati o spediti
+SELECT * FROM ordini
+WHERE stato = 'CREATO'
+OR stato = 'SPEDITO';
+
+-- Ordini NON annullati
+SELECT * FROM ordini
+WHERE NOT stato = 'ANNULLATO';
+
+-- 4. FILTRI AVANZATI
+-- Ordini in un intervallo di date
+SELECT * FROM ordini
+WHERE data_ordine BETWEEN '2026-01-20' AND '2026-01-24';
+
+-- Prodotti in alcune categorie (1=Informatica,2=Ufficio)
+SELECT * FROM prodotti
+WHERE categoria_id IN (1, 2);
+
+-- 5. LIKE - Match di un pattern
+-- Prodotti che iniziano con "Ca"
+SELECT * FROM prodotti
+WHERE nome LIKE 'Ca%';
+
+-- SKU che finiscono con "001"
+SELECT * FROM prodotti
+WHERE sku LIKE '%001';
+
+-- Prodotti che contengono "LED"
+SELECT * FROM prodotti
+WHERE nome LIKE '%LED%';
+
+-- 6. ORDER BY
+-- Prodotti dal più caro al più economico
+SELECT * FROM prodotti
+ORDER BY prezzo DESC;
+
+-- Clienti in ordine alfabetico per cognome
+SELECT * FROM clienti
+ORDER BY cognome ASC;
+
+-- 7. Funzioni di aggregazione (AVG, SUM, COUNT, MIN, MAX)
+-- Conta clienti totali
+SELECT COUNT(*) AS tot_clienti FROM clienti;
+
+-- Numero ordini per stato
+SELECT stato, COUNT(*) AS tot_ordini
+FROM ordini
+GROUP BY stato;
+
+-- Quantità totale per prodotto (somma su tutte le ubicazioni)
+SELECT prodotto_id, SUM(quantita) AS qta_totale
+FROM giacenze
+GROUP BY prodotto_id;
+
+-- 8. JOIN
+-- Elenco prodotti con nome categoria
+SELECT p.sku, p.nome, c.nome AS categoria, p.prezzo
+FROM prodotti p
+JOIN categorie c ON p.categoria_id = c.id
+ORDER BY c.nome ASC, p.nome ASC;
+
+-- Giacenze: prodotto + ubicazione + quantita
+SELECT p.nome AS prodotto, u.codice AS ubicazione, g.quantita
+FROM giacenze g
+JOIN prodotti p ON g.prodotto_id = p.id
+JOIN ubicazioni u ON g.ubicazione_id = u.id
+ORDER BY p.nome ASC;
+
+-- Ordini con dati cliente
+SELECT o.id AS ordine_id, o.data_ordine, o.stato, cl.nome, cl.cognome, cl.citta
+FROM ordini o
+JOIN clienti cl ON o.cliente_id = cl.id
+ORDER BY o.data_ordine ASC;
+
+-- Dettaglio righe ordine: ordine + prodotto + totale riga
+SELECT ro.ordine_id, p.sku, p.nome, ro.quantita, ro.prezzo_unitario,
+       (ro.quantita * ro.prezzo_unitario) AS totale_riga
+FROM righe_ordine ro
+JOIN prodotti p ON ro.prodotto_id = p.id
+ORDER BY ro.ordine_id ASC, p.nome ASC;

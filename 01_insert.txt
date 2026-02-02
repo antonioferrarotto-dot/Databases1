@@ -1,0 +1,121 @@
+-- =========================
+-- 01) DATI - MAGAZZINO
+-- =========================
+
+-- =========================
+-- 1) CATEGORIE
+-- =========================
+INSERT INTO categorie (nome) VALUES
+('Informatica'),
+('Ufficio'),
+('Pulizia'),
+('Food & Beverage'),
+('Casa');
+
+-- =========================
+-- 2) FORNITORI
+-- =========================
+INSERT INTO fornitori (ragione_sociale, partita_iva, telefono, citta) VALUES
+('Etna Supplies SRL', 'IT01234567890', '+39 095 1111111', 'Catania'),
+('Stretto Distribuzioni SPA', 'IT09876543210', '+39 090 2222222', 'Messina'),
+('Sicilia Wholesale SRL', 'IT11112222333', '+39 091 3333333', 'Palermo');
+
+-- =========================
+-- 3) CLIENTI
+-- =========================
+INSERT INTO clienti (nome, cognome, email, telefono, citta) VALUES
+('Mario', 'Rossi', 'mario.rossi@email.it', '+39 333 1000001', 'Messina'),
+('Giulia', 'Russo', 'giulia.russo@email.it', '+39 333 1000002', 'Catania'),
+('Luca', 'Bianchi', 'luca.bianchi@email.it', '+39 333 1000003', 'Palermo'),
+('Sara', 'Romano', 'sara.romano@email.it', '+39 333 1000004', 'Siracusa'),
+('Davide', 'Conti', 'davide.conti@email.it', '+39 333 1000005', 'Enna'),
+('Elena', 'Mancini', 'elena.mancini@email.it', '+39 333 1000006', 'Ragusa'),
+('Andrea', 'Giannini', 'andrea.giannini@email.it', '+39 333 1000007', 'Trapani'),
+('Chiara', 'Ferrari', 'chiara.ferrari@email.it', '+39 333 1000008', 'Agrigento');
+
+-- =========================
+-- 4) UBICAZIONI
+-- =========================
+INSERT INTO ubicazioni (codice, descrizione) VALUES
+('A1-S01-C01', 'Corsia A1 - Scaffale 1 - Cella 1'),
+('A1-S01-C02', 'Corsia A1 - Scaffale 1 - Cella 2'),
+('A1-S02-C01', 'Corsia A1 - Scaffale 2 - Cella 1'),
+('B1-S01-C01', 'Corsia B1 - Scaffale 1 - Cella 1'),
+('B1-S02-C01', 'Corsia B1 - Scaffale 2 - Cella 1');
+
+-- =========================
+-- 5) PRODOTTI
+-- =========================
+INSERT INTO prodotti (sku, nome, categoria_id, prezzo, scorta_minima) VALUES
+('SKU-1001', 'Mouse USB', 1, 12.90, 10),
+('SKU-1002', 'Tastiera Wireless', 1, 24.90, 8),
+('SKU-1003', 'Cavo HDMI 2m', 1, 7.90, 15),
+('SKU-2001', 'Risma A4 500 fogli', 2, 5.50, 20),
+('SKU-2002', 'Penna a sfera blu', 2, 0.90, 100),
+('SKU-2003', 'Quaderno A5', 2, 1.60, 50),
+('SKU-3001', 'Detergente multiuso 1L', 3, 3.80, 15),
+('SKU-3002', 'Guanti monouso (100 pz)', 3, 4.20, 25),
+('SKU-4001', 'Acqua naturale 1.5L', 4, 0.60, 60),
+('SKU-4002', 'Caffè macinato 250g', 4, 3.30, 30),
+('SKU-5001', 'Lampadina LED 9W', 5, 2.50, 25);
+
+-- =========================
+-- 6) GIACENZE (prodotti <-> ubicazioni)
+-- =========================
+INSERT INTO giacenze (prodotto_id, ubicazione_id, quantita) VALUES
+(1, 1, 40),
+(2, 1, 18),
+(3, 1, 25),
+(4, 2, 120),
+(5, 2, 500),
+(6, 2, 150),
+(7, 3, 55),
+(8, 3, 35),
+(9, 4, 200),
+(10,4, 65),
+(11,5, 30);
+
+-- =========================
+-- 7) CARICHI (testata)
+-- =========================
+INSERT INTO carichi (fornitore_id, data_carico, riferimento) VALUES
+(1, '2026-01-10', 'DDT-ETNA-001'),
+(2, '2026-01-18', 'DDT-STRETTO-004'),
+(3, '2026-01-25', 'DDT-SICILIA-002');
+
+-- =========================
+-- 8) RIGHE CARICO (dettaglio entrata)
+-- =========================
+INSERT INTO righe_carico (carico_id, prodotto_id, ubicazione_id, quantita, costo_unitario) VALUES
+(1, 1, 1, 30, 8.10),
+(1, 2, 1, 10, 15.00),
+(1, 4, 2, 80, 3.20),
+(2, 5, 2, 300, 0.35),
+(2, 7, 3, 40, 2.10),
+(2, 9, 4, 200, 0.25),
+(3, 11, 5, 20, 1.40),
+(3, 10, 4, 50, 2.10);
+
+-- =========================
+-- 9) ORDINI (testata)
+-- =========================
+INSERT INTO ordini (cliente_id, data_ordine, stato) VALUES
+(1, '2026-01-20', 'CREATO'),
+(2, '2026-01-21', 'SPEDITO'),
+(3, '2026-01-22', 'CREATO'),
+(4, '2026-01-23', 'ANNULLATO'),
+(5, '2026-01-24', 'SPEDITO');
+
+-- =========================
+-- 10) RIGHE ORDINE (dettaglio)
+-- =========================
+INSERT INTO righe_ordine (ordine_id, prodotto_id, quantita, prezzo_unitario) VALUES
+(1, 1, 2, 12.90),
+(1, 4, 5, 5.50),
+(2, 2, 1, 24.90),
+(2, 5, 20, 0.90),
+(3, 7, 3, 3.80),
+(3, 11, 4, 2.50),
+(4, 9, 24, 0.60),
+(5, 10, 6, 3.30),
+(5, 6, 10, 1.60);

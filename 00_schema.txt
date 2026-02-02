@@ -1,0 +1,96 @@
+-- =========================
+-- 00) SCHEMA - MAGAZZINO
+-- =========================
+
+CREATE DATABASE IF NOT EXISTS magazzino;
+USE magazzino;
+
+CREATE TABLE clienti (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nome VARCHAR(60) NOT NULL,
+  cognome VARCHAR(60) NOT NULL,
+  email VARCHAR(120) UNIQUE,
+  telefono VARCHAR(30),
+  citta VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE fornitori (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  ragione_sociale VARCHAR(120) NOT NULL,
+  partita_iva VARCHAR(20) UNIQUE,
+  telefono VARCHAR(30),
+  citta VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE categorie (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nome VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE prodotti (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  sku VARCHAR(40) NOT NULL UNIQUE,
+  nome VARCHAR(120) NOT NULL,
+  categoria_id INT NOT NULL,
+  prezzo DECIMAL(10,2) NOT NULL,
+  scorta_minima INT NOT NULL DEFAULT 0,
+  FOREIGN KEY (categoria_id) REFERENCES categorie(id)
+);
+
+CREATE TABLE ubicazioni (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  codice VARCHAR(30) NOT NULL UNIQUE,
+  descrizione VARCHAR(120)
+);
+
+-- Tabella ponte: un prodotto può stare in più ubicazioni e viceversa
+CREATE TABLE giacenze (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  prodotto_id INT NOT NULL,
+  ubicazione_id INT NOT NULL,
+  quantita INT NOT NULL DEFAULT 0,
+  FOREIGN KEY (prodotto_id) REFERENCES prodotti(id),
+  FOREIGN KEY (ubicazione_id) REFERENCES ubicazioni(id)
+);
+
+-- Testata ordini cliente
+CREATE TABLE ordini (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  cliente_id INT NOT NULL,
+  data_ordine DATE NOT NULL,
+  stato VARCHAR(20) NOT NULL, -- 'CREATO','SPEDITO','ANNULLATO'
+  FOREIGN KEY (cliente_id) REFERENCES clienti(id)
+);
+
+-- Dettaglio ordine (righe)
+CREATE TABLE righe_ordine (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  ordine_id INT NOT NULL,
+  prodotto_id INT NOT NULL,
+  quantita INT NOT NULL,
+  prezzo_unitario DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (ordine_id) REFERENCES ordini(id),
+  FOREIGN KEY (prodotto_id) REFERENCES prodotti(id)
+);
+
+-- Testata carichi (entrate merce)
+CREATE TABLE carichi (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  fornitore_id INT NOT NULL,
+  data_carico DATE NOT NULL,
+  riferimento VARCHAR(40),
+  FOREIGN KEY (fornitore_id) REFERENCES fornitori(id)
+);
+
+-- Dettaglio carico (righe)
+CREATE TABLE righe_carico (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  carico_id INT NOT NULL,
+  prodotto_id INT NOT NULL,
+  ubicazione_id INT NOT NULL,
+  quantita INT NOT NULL,
+  costo_unitario DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (carico_id) REFERENCES carichi(id),
+  FOREIGN KEY (prodotto_id) REFERENCES prodotti(id),
+  FOREIGN KEY (ubicazione_id) REFERENCES ubicazioni(id)
+);
